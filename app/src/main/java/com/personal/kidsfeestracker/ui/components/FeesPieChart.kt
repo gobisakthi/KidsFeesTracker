@@ -113,6 +113,7 @@ fun FeesByClassPieChart(
                     if (layout.sweepDeg < 8f) return@forEach
                     PieInnerLabel(
                         label = layout.slice.schoolClass,
+                        percent = layout.percent,
                         midAngleDeg = layout.midAngleDeg,
                         sweepDeg = layout.sweepDeg,
                         chartRadius = chartSize / 2,
@@ -153,6 +154,7 @@ fun FeesByClassPieChart(
 @Composable
 private fun BoxScope.PieInnerLabel(
     label: String,
+    percent: Double,
     midAngleDeg: Float,
     sweepDeg: Float,
     chartRadius: Dp,
@@ -183,11 +185,20 @@ private fun BoxScope.PieInnerLabel(
         if (display.isNotEmpty()) {
             Text(
                 text = display,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelSmall,
                 color = labelColor,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        if (sweepDeg >= 8f) {
+            Text(
+                text = "${"%.1f".format(Locale.US, percent)}%",
+                style = MaterialTheme.typography.titleSmall,
+                color = labelColor,
+                textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Bold,
             )
         }
