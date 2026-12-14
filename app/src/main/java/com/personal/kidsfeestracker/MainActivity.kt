@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import com.personal.kidsfeestracker.ui.navigation.KidsFeesNavHost
+import com.personal.kidsfeestracker.ui.KidsFeesAppRoot
 import com.personal.kidsfeestracker.ui.theme.KidsFeesTrackerTheme
 
 class MainActivity : ComponentActivity() {
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             KidsFeesTrackerTheme {
-                KidsFeesNavHost(modifier = Modifier.fillMaxSize())
+                KidsFeesAppRoot(modifier = Modifier.fillMaxSize())
             }
         }
     }

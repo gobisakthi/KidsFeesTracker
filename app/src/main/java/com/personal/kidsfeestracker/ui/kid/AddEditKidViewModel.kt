@@ -2,6 +2,7 @@ package com.personal.kidsfeestracker.ui.kid
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.personal.kidsfeestracker.data.cloud.CloudSyncCoordinator
 import com.personal.kidsfeestracker.data.repository.KidRepository
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -21,6 +22,7 @@ data class AddEditKidUiState(
 
 class AddEditKidViewModel(
     private val kidRepository: KidRepository,
+    private val cloudSyncCoordinator: CloudSyncCoordinator,
 ) : ViewModel() {
 
     private var kidId: Long? = null
@@ -79,6 +81,7 @@ class AddEditKidViewModel(
                 } else {
                     kidRepository.updateKid(id, name, rateBps)
                 }
+                cloudSyncCoordinator.schedulePushAfterLocalChange()
                 _uiState.update { it.copy(isSaving = false) }
                 onSuccess()
             } catch (e: Exception) {
@@ -93,6 +96,7 @@ class AddEditKidViewModel(
             _uiState.update { it.copy(isSaving = true) }
             try {
                 kidRepository.deleteKid(id)
+                cloudSyncCoordinator.schedulePushAfterLocalChange()
                 _uiState.update { it.copy(isSaving = false) }
                 onSuccess()
             } catch (e: Exception) {

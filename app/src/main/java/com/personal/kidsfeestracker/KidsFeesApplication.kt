@@ -23,7 +23,7 @@ class KidsFeesApplication : Application() {
         )
             .addMigrations(*com.personal.kidsfeestracker.data.local.Migrations.ALL)
             .build()
-        container = AppContainer(database)
+        container = AppContainer(database, applicationContext)
         viewModelFactory = KidsFeesViewModelFactory(container)
     }
 }

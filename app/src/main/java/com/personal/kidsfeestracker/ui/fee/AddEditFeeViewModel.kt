@@ -2,6 +2,7 @@ package com.personal.kidsfeestracker.ui.fee
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.personal.kidsfeestracker.data.cloud.CloudSyncCoordinator
 import com.personal.kidsfeestracker.data.repository.FeeRepository
 import com.personal.kidsfeestracker.util.Money
 import java.time.YearMonth
@@ -24,6 +25,7 @@ data class AddEditFeeUiState(
 
 class AddEditFeeViewModel(
     private val feeRepository: FeeRepository,
+    private val cloudSyncCoordinator: CloudSyncCoordinator,
     private val kidId: Long,
     private val feeId: Long?,
 ) : ViewModel() {
@@ -98,6 +100,7 @@ class AddEditFeeViewModel(
                         amountMinor = money!!.amountMinor,
                     )
                 }
+                cloudSyncCoordinator.schedulePushAfterLocalChange()
                 _uiState.update { it.copy(isSaving = false) }
                 onSuccess()
             } catch (e: Exception) {
@@ -111,6 +114,7 @@ class AddEditFeeViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }
             feeRepository.deleteFee(id)
+            cloudSyncCoordinator.schedulePushAfterLocalChange()
             _uiState.update { it.copy(isSaving = false) }
             onSuccess()
         }

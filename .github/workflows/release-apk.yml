@@ -1,0 +1,55 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Add Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::Add repo secret GOOGLE_SERVICES_JSON (base64-encoded app/google-services.json for this app)."
+            exit 1
+          fi
+          echo "$GOOGLE_SERVICES_JSON" | base64 -d > app/google-services.json
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          APK="app/build/outputs/apk/debug/app-universal-debug.apk"
+          if [ ! -f "$APK" ]; then APK="app/build/outputs/apk/debug/app-debug.apk"; fi
+          cp "$APK" "KidsFeesTracker-${GITHUB_REF_NAME}-debug.apk"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: KidsFeesTracker-*-debug.apk
+          generate_release_notes: true
+          body: |
+            ## Install on your phone
+
+            1. Open this release on your Android phone in **Chrome**.
+            2. Download **KidsFeesTracker-*-debug.apk** below.
+            3. Open the file and tap **Install** (allow unknown apps if prompted).
+
+            Sign in with email/password to sync across devices (Firestore). See `docs/FIREBASE_SETUP.md` in the repo.

@@ -3,6 +3,7 @@ package com.personal.kidsfeestracker.ui.kid
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.personal.kidsfeestracker.data.local.entity.FeePaymentEntity
+import com.personal.kidsfeestracker.data.cloud.CloudSyncCoordinator
 import com.personal.kidsfeestracker.data.repository.FeeRepository
 import com.personal.kidsfeestracker.data.repository.KidRepository
 import com.personal.kidsfeestracker.domain.ClassFeeSlice
@@ -32,6 +33,7 @@ data class KidDetailUiState(
 class KidDetailViewModel(
     private val kidRepository: KidRepository,
     private val feeRepository: FeeRepository,
+    private val cloudSyncCoordinator: CloudSyncCoordinator,
     private val kidId: Long,
 ) : ViewModel() {
 
@@ -60,6 +62,7 @@ class KidDetailViewModel(
     fun deleteFee(feeId: Long) {
         viewModelScope.launch {
             feeRepository.deleteFee(feeId)
+            cloudSyncCoordinator.schedulePushAfterLocalChange()
         }
     }
 }
