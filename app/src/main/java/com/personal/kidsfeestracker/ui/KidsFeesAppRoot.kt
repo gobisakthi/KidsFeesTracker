@@ -14,6 +14,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.personal.kidsfeestracker.KidsFeesApplication
 import com.personal.kidsfeestracker.ui.auth.AuthScreen
 import com.personal.kidsfeestracker.ui.navigation.KidsFeesNavHost
+import com.personal.kidsfeestracker.ui.pin.AppPinGate
 
 @Composable
 fun KidsFeesAppRoot(modifier: Modifier = Modifier) {
@@ -38,6 +39,8 @@ fun KidsFeesAppRoot(modifier: Modifier = Modifier) {
     if (user == null) {
         AuthScreen()
     } else {
-        KidsFeesNavHost(modifier = modifier.fillMaxSize())
+        AppPinGate(pinStore = app.container.pinStore) {
+            KidsFeesNavHost(modifier = modifier.fillMaxSize())
+        }
     }
 }

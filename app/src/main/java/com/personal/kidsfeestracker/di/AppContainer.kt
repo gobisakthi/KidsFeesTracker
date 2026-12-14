@@ -9,6 +9,7 @@ import com.personal.kidsfeestracker.data.local.KidsFeesDatabase
 import com.personal.kidsfeestracker.data.repository.FeeRepository
 import com.personal.kidsfeestracker.data.repository.FeesBackupRepository
 import com.personal.kidsfeestracker.data.repository.KidRepository
+import com.personal.kidsfeestracker.data.security.PinStore
 
 class AppContainer(
     database: KidsFeesDatabase,
@@ -19,6 +20,7 @@ class AppContainer(
     val feesBackupRepository: FeesBackupRepository =
         FeesBackupRepository(database, database.kidDao(), database.feePaymentDao())
 
+    val pinStore: PinStore = PinStore(context)
     val authRepository: AuthRepository = AuthRepository()
     private val syncPreferences: SyncPreferences = SyncPreferences(context)
     val cloudSyncCoordinator: CloudSyncCoordinator =

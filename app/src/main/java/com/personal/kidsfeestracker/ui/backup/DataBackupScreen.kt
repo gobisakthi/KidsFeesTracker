@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.auth.FirebaseAuth
+import com.personal.kidsfeestracker.KidsFeesApplication
 import com.personal.kidsfeestracker.ui.auth.AuthViewModel
+import com.personal.kidsfeestracker.ui.pin.PinSettingsSection
 import com.personal.kidsfeestracker.ui.components.PremiumGlassCard
 import com.personal.kidsfeestracker.ui.di.kidsFeesViewModelFactory
 import com.personal.kidsfeestracker.ui.theme.PlumPrimary
@@ -55,6 +57,7 @@ fun DataBackupScreen(
     val authViewModel: AuthViewModel = viewModel(factory = kidsFeesViewModelFactory())
     val signedInEmail = FirebaseAuth.getInstance().currentUser?.email
     val context = LocalContext.current
+    val pinStore = (context.applicationContext as KidsFeesApplication).container.pinStore
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -156,6 +159,8 @@ fun DataBackupScreen(
                     enabled = !uiState.isBusy,
                 ) { Text("Sign out") }
             }
+            Spacer(Modifier.height(16.dp))
+            PinSettingsSection(pinStore)
             Spacer(Modifier.height(20.dp))
             Button(
                 onClick = {
